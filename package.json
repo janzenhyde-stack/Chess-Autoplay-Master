@@ -1,0 +1,91 @@
+{
+  "name": "chess-autoplay-master",
+  "productName": "Chess Autoplay Master",
+  "version": "1.0.0",
+  "description": "A chess app with an adjustable Stockfish player that plays game after game on its own board.",
+  "author": "Chess Autoplay Master contributors",
+  "license": "GPL-3.0-or-later",
+  "private": true,
+  "type": "module",
+  "main": "electron/main.cjs",
+  "dependencies": {
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/preferences": "^9.0.3",
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@fontsource/marcellus": "^5.3.1",
+    "chess.js": "^1.4.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.7.2",
+    "@capacitor/ios": "^9.2.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "playwright": "^1.66.1",
+    "stockfish": "^19.0.2",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -p . && vite build",
+    "test": "vitest run",
+    "e2e": "tsx tests/e2e.ts",
+    "desktop": "npm run build && electron .",
+    "windows": "npm run build && electron-builder --win --x64 --publish never",
+    "ios:sync": "npm run build && cap sync ios",
+    "calibrate": "tsx scripts/calibrate.ts",
+    "openings": "tsx scripts/openings.ts",
+    "icon": "tsx scripts/icon.tsx"
+  },
+  "build": {
+    "appId": "com.chessautoplaymaster.app",
+    "productName": "Chess Autoplay Master",
+    "copyright": "Free software under the GNU GPL v3",
+    "files": [
+      "dist/**",
+      "electron/**",
+      "package.json",
+      "!node_modules"
+    ],
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "extraFiles": [
+      {
+        "from": "LICENSE",
+        "to": "LICENSE.txt"
+      }
+    ],
+    "electronLanguages": [
+      "en-US"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Chess Autoplay Master",
+      "artifactName": "Chess-Autoplay-Master-Setup-${version}.${ext}",
+      "license": "LICENSE"
+    }
+  }
+}

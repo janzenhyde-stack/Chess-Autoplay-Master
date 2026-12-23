@@ -1,0 +1,7 @@
+{
+  "appId": "com.chessautoplaymaster.app",
+  "appName": "Chess Autoplay Master",
+  "webDir": "dist",
+  "backgroundColor": "#0e0f11",
+  "ios": { "contentInset": "never", "preferredContentMode": "mobile" }
+}
