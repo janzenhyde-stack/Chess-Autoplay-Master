@@ -6,3 +6,7 @@ ios/App/App/public/
 ios/App/build/
 ios/DerivedData/
 .DS_Store
+ios/App/CapApp-SPM/symlinks/
+ios/capacitor-cordova-ios-plugins/
+ios/App/App/capacitor.config.json
+ios/App/App/config.xml

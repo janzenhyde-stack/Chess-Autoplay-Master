@@ -58,6 +58,8 @@ const shows = async (box: Locator, value: string) => {
 }
 /** Drags or taps a piece from one square to another. */
 const move = async (from: string, to: string) => {
+  // On a small screen the board can be scrolled out of sight.
+  await page.locator('.board').evaluate((board) => board.scrollIntoView({ block: 'center' }))
   const box = (await page.locator('.board').boundingBox())!
   const at = (s: string) => ({ x: box.x + ((s.charCodeAt(0) - 97 + 0.5) * box.width) / 8, y: box.y + ((8.5 - Number(s[1])) * box.height) / 8 })
   const [a, b] = [at(from), at(to)]

@@ -247,10 +247,10 @@ tbody th { font-weight: 600; white-space: nowrap; }
 
 @media (max-width: 1060px) {
   .home, .game-page { grid-template-columns: minmax(0, 1fr); }
-  .board-col { position: static; max-width: min(100%, 640px); }
+  .board-col { position: static; max-width: min(100%, 640px, max(320px, calc(100vh - 130px))); }
   .home { gap: 18px; }
   .home-side { display: contents; }
-  .home-board { max-width: min(100%, 560px); order: 2; }
+  .home-board { max-width: min(100%, 560px, max(320px, calc(100vh - 130px))); order: 2; }
   .brand-line { order: 1; } .launch { order: 3; } .home-side > .panel, .settings-link { order: 4; }
   .stat-grid { grid-template-columns: minmax(0, 1fr); }
   .settings-grid { columns: 1; }

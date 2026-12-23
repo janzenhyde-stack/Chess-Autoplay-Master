@@ -51,7 +51,7 @@ The ratings match engine games. A person with the same number on a chess site ma
 
 ## Build it yourself
 
-You need [Node.js](https://nodejs.org) 22 or newer.
+You need [Node.js](https://nodejs.org) 24 or newer.
 
 ```bash
 npm install
