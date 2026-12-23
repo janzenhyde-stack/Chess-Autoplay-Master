@@ -1,0 +1,98 @@
+name: Build and release
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['src/**', 'electron/**', 'ios/**', 'package.json', 'package-lock.json']
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+      - name: Check the real chess.com data
+        continue-on-error: true
+        run: npx tsx scripts/check-chesscom.ts
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run windows
+        env: { CSC_IDENTITY_AUTO_DISCOVERY: 'false' }
+      - name: Install it like a user would, then test the installed app
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem release/*Setup*.exe | Select-Object -First 1
+          Start-Process $setup.FullName -ArgumentList '/S', '/D=C:\ChessAutoplayMaster' -Wait
+          npm run e2e -- "C:\ChessAutoplayMaster\Chess Autoplay Master.exe"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows
+          path: |
+            release/*Setup*.exe
+            docs/screenshots/windows.png
+
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run ios:sync
+      - name: Test on an iPhone simulator
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build/sim CODE_SIGNING_ALLOWED=NO -quiet build
+          scripts/simulator-test.sh build/sim/Build/Products/Debug-iphonesimulator/App.app
+      - name: Build the IPA
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' -derivedDataPath build/device CODE_SIGNING_ALLOWED=NO -quiet build
+          VERSION=$(node -p "require('./package.json').version")
+          mkdir -p out/Payload
+          cp -R build/device/Build/Products/Release-iphoneos/App.app out/Payload/
+          cd out && zip -qry "Chess-Autoplay-Master-$VERSION.ipa" Payload && rm -rf Payload && ls -la
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ios
+          path: |
+            out/*.ipa
+            simulator/*.png
+
+  # A new version number in package.json becomes a release, once everything above has passed.
+  release:
+    needs: [test, windows, ios]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { path: files }
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="v$(jq -r .version package.json)"
+          if gh release view "$VERSION" > /dev/null 2>&1; then echo "$VERSION is already out"; exit 0; fi
+          awk -v v="## ${VERSION#v}" '$0 == v { on = 1; next } /^## / { on = 0 } on' CHANGELOG.md > notes.md
+          find files -name '*.exe' -o -name '*.ipa' > list.txt
+          cat list.txt
+          [ "$(wc -l < list.txt)" -eq 2 ]
+          mapfile -t FILES < list.txt
+          gh release create "$VERSION" "${FILES[@]}" --target "$GITHUB_SHA" --title "Chess Autoplay Master ${VERSION#v}" --notes-file notes.md --latest
